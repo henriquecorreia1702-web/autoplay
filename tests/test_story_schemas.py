@@ -70,3 +70,18 @@ def test_weighted_score_rejects_incomplete_rubric():
 
     with pytest.raises(ValueError):
         _ = report.weighted_score
+
+
+def test_evaluation_scores_must_be_between_zero_and_one_hundred():
+    scores = {dimension: 80 for dimension in EvaluationDimension}
+    scores[EvaluationDimension.CHARACTER_DEPTH] = 101
+
+    with pytest.raises(ValidationError):
+        EvaluationReport(
+            artifact_id="CH-001-V1",
+            evaluator_id="critic-independent",
+            rubric_version="pilot-001",
+            scores=scores,
+            hard_gate_passed=True,
+            summary="Invalid score.",
+        )
