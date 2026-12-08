@@ -7,6 +7,7 @@ the data exchanged by the first creative and editorial agents.
 from __future__ import annotations
 
 from enum import StrEnum
+from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -77,6 +78,9 @@ class EvaluationDimension(StrEnum):
     ORIGINALITY = "originality"
 
 
+Score = Annotated[int, Field(ge=0, le=100)]
+
+
 class EvaluationFinding(StrictModel):
     dimension: EvaluationDimension
     severity: str = Field(pattern=r"^(info|minor|major|critical)$")
@@ -89,7 +93,7 @@ class EvaluationReport(StrictModel):
     artifact_id: str = Field(min_length=1)
     evaluator_id: str = Field(min_length=1)
     rubric_version: str = Field(min_length=1)
-    scores: dict[EvaluationDimension, int]
+    scores: dict[EvaluationDimension, Score]
     findings: list[EvaluationFinding] = Field(default_factory=list)
     hard_gate_passed: bool
     summary: str = Field(min_length=1)
