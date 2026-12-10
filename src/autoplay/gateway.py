@@ -43,8 +43,10 @@ class GenerationResult:
 
 
 class TextProvider(Protocol):
-    def generate(self, request: GenerationRequest) -> GenerationResult:
-        """Generate text and return normalized usage metadata."""
+    def generate(
+        self, request: GenerationRequest, profile: ModelProfile
+    ) -> GenerationResult:
+        """Generate text using the supplied role-specific model profile."""
 
 
 class ModelGateway:
@@ -65,7 +67,7 @@ class ModelGateway:
         provider = self._providers.get(profile.provider)
         if provider is None:
             raise ValueError(f"Provider is not registered: {profile.provider}")
-        result = provider.generate(request)
+        result = provider.generate(request, profile)
         cost = (
             result.input_tokens * profile.input_cost_per_million
             + result.output_tokens * profile.output_cost_per_million
