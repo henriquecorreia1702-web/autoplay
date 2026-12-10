@@ -1,27 +1,35 @@
-# Copy to config/models.toml and set only the roles you intend to run.
+# Copy to config/models.toml and enable only the roles you intend to run.
 # API keys belong in environment variables, never in this file.
 #
-# All URLs are OpenAI-compatible API roots; the adapter appends
-# /chat/completions. A local Ollama server commonly uses http://localhost:11434/v1.
+# The current adapter uses the OpenAI-compatible Chat Completions endpoint.
+# OpenAI base URL: https://api.openai.com/v1
+# Local Ollama base URL: http://localhost:11434/v1
+
+[providers.openai]
+base_url = "https://api.openai.com/v1"
+api_key_env = "OPENAI_API_KEY"
 
 [providers.ollama]
 base_url = "http://localhost:11434/v1"
 api_key_env = ""
 
-[providers.hosted_example]
-base_url = "https://api.example.com/v1"
-api_key_env = "AUTOPLAY_HOSTED_API_KEY"
-
 [roles.character_creator]
-provider = "ollama"
-model = "your-local-model"
-input_cost_per_million = 0.0
+provider = "openai"
+model = "SET_MODEL_ID"
+input_cost_per_million = 0.0 # Set from current official pricing before a paid run.
 output_cost_per_million = 0.0
 enabled = false
 
 [roles.independent_critic]
-provider = "hosted_example"
-model = "your-selected-model"
+provider = "openai"
+model = "SET_MODEL_ID"
+input_cost_per_million = 0.0
+output_cost_per_million = 0.0
+enabled = false
+
+[roles.local_experiment]
+provider = "ollama"
+model = "SET_LOCAL_MODEL"
 input_cost_per_million = 0.0
 output_cost_per_million = 0.0
 enabled = false
