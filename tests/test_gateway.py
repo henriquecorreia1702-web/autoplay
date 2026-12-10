@@ -11,10 +11,10 @@ from autoplay.gateway import (
 
 
 class FakeProvider:
-    def generate(self, request):
+    def generate(self, request, profile):
         return GenerationResult(
-            provider="fake",
-            model="fake-model",
+            provider=profile.provider,
+            model=profile.model,
             text="A believable character.",
             input_tokens=1000,
             output_tokens=500,
@@ -40,6 +40,20 @@ def test_gateway_routes_role_and_calculates_cost():
 
     assert result.text == "A believable character."
     assert result.estimated_cost == pytest.approx(0.002)
+
+
+def test_gateway_can_use_different_models_from_same_provider():
+    profiles = {
+        "writer": ModelProfile(provider="fake", model="writer-model", base_url="https://example.invalid/v1"),
+        "critic": ModelProfile(provider="fake", model="critic-model", base_url="https://example.invalid/v1"),
+    }
+    gateway = ModelGateway(profiles, {"fake": FakeProvider()})
+
+    writer = gateway.generate(GenerationRequest(role="writer", messages=[]))
+    critic = gateway.generate(GenerationRequest(role="critic", messages=[]))
+
+    assert writer.model == "writer-model"
+    assert critic.model == "critic-model"
 
 
 def test_gateway_rejects_unconfigured_role():
