@@ -1,0 +1,27 @@
+# Copy to config/models.toml and set only the roles you intend to run.
+# API keys belong in environment variables, never in this file.
+#
+# All URLs are OpenAI-compatible API roots; the adapter appends
+# /chat/completions. A local Ollama server commonly uses http://localhost:11434/v1.
+
+[providers.ollama]
+base_url = "http://localhost:11434/v1"
+api_key_env = ""
+
+[providers.hosted_example]
+base_url = "https://api.example.com/v1"
+api_key_env = "AUTOPLAY_HOSTED_API_KEY"
+
+[roles.character_creator]
+provider = "ollama"
+model = "your-local-model"
+input_cost_per_million = 0.0
+output_cost_per_million = 0.0
+enabled = false
+
+[roles.independent_critic]
+provider = "hosted_example"
+model = "your-selected-model"
+input_cost_per_million = 0.0
+output_cost_per_million = 0.0
+enabled = false
