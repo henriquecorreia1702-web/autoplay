@@ -1,4 +1,4 @@
-"""Minimal adapter for OpenAI-compatible chat-completions endpoints.
+"""Adapter for OpenAI-compatible chat-completions endpoints.
 
 Works with hosted APIs and local servers such as Ollama when they expose the
 OpenAI-compatible /v1/chat/completions route.
@@ -17,19 +17,16 @@ from autoplay.gateway import GenerationRequest, GenerationResult, ModelProfile
 
 
 class OpenAICompatibleProvider:
-    def __init__(self, profile: ModelProfile, timeout_seconds: int = 90) -> None:
-        self.profile = profile
+    def __init__(self, timeout_seconds: int = 90) -> None:
         self.timeout_seconds = timeout_seconds
 
-    def generate(self, request: GenerationRequest) -> GenerationResult:
-        api_key = (
-            os.environ.get(self.profile.api_key_env, "")
-            if self.profile.api_key_env
-            else ""
-        )
-        endpoint = self.profile.base_url.rstrip("/") + "/chat/completions"
+    def generate(
+        self, request: GenerationRequest, profile: ModelProfile
+    ) -> GenerationResult:
+        api_key = os.environ.get(profile.api_key_env, "") if profile.api_key_env else ""
+        endpoint = profile.base_url.rstrip("/") + "/chat/completions"
         payload = {
-            "model": self.profile.model,
+            "model": profile.model,
             "messages": request.messages,
             "temperature": request.temperature,
             "max_tokens": request.max_output_tokens,
@@ -60,8 +57,8 @@ class OpenAICompatibleProvider:
             raise RuntimeError("Provider response did not contain a chat message.") from exc
         usage = data.get("usage") or {}
         return GenerationResult(
-            provider=self.profile.provider,
-            model=data.get("model", self.profile.model),
+            provider=profile.provider,
+            model=data.get("model", profile.model),
             text=text or "",
             input_tokens=int(usage.get("prompt_tokens", 0)),
             output_tokens=int(usage.get("completion_tokens", 0)),
